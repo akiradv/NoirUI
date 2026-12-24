@@ -1,4 +1,4 @@
-local VERSION = "1.5.2"
+local VERSION = "1.5.3"
 
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -567,6 +567,51 @@ function NoirUI:CreateWindow(cfg)
 			return { Set = function(_, t) lbl.Text = t end, Instance = row }
 		end
 
+		local function addParagraph(host, cfg)
+			if type(cfg) == "string" then cfg = { Content = cfg } end
+			cfg = cfg or {}
+
+			local row = create("Frame", {
+				BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nextOrder(host),
+				BorderSizePixel = 0, Parent = host.Frame,
+			}, {
+				create("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
+				create("UIPadding", {
+					PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3),
+					PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4),
+				}),
+			})
+
+			local titleLbl
+			if cfg.Title or cfg.Name then
+				titleLbl = create("TextLabel", {
+					BackgroundTransparency = 1, Text = cfg.Title or cfg.Name,
+					Font = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 14,
+					TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
+					AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 0),
+					LayoutOrder = 1, Parent = row,
+				})
+			end
+
+			local contentLbl = create("TextLabel", {
+				BackgroundTransparency = 1, Text = cfg.Content or cfg.Desc or "",
+				Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 13,
+				TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
+				AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 0),
+				LayoutOrder = 2, Parent = row,
+			})
+
+			local function setContent(_, t) contentLbl.Text = t end
+			return {
+				Set = setContent,
+				SetContent = setContent,
+				SetTitle = function(_, t) if titleLbl then titleLbl.Text = t end end,
+				Get = function() return contentLbl.Text end,
+				Instance = row,
+			}
+		end
+
 		local function addDivider(host)
 			local row = create("Frame", {
 				BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 9),
@@ -584,22 +629,42 @@ function NoirUI:CreateWindow(cfg)
 		end
 
 		local function addButton(host, cfg)
+			local hasDesc = cfg.Desc ~= nil and cfg.Desc ~= ""
 			local btnEl = create("TextButton", {
 				Text = "", AutoButtonColor = false, BackgroundColor3 = Theme.Element,
-				Size = UDim2.new(1, 0, 0, 36), LayoutOrder = nextOrder(host), BorderSizePixel = 0, Parent = host.Frame,
+				Size = UDim2.new(1, 0, 0, hasDesc and 52 or 36), LayoutOrder = nextOrder(host), BorderSizePixel = 0, Parent = host.Frame,
 			})
 			corner(btnEl, 6)
 			stroke(btnEl, Theme.Stroke, STROKE_T)
+
+			local startX = 10
 			if cfg.Icon then
 				local ic = icon(cfg.Icon, 18, false, Theme.SubText)
 				ic.AnchorPoint = Vector2.new(0, 0.5)
-				ic.Position = UDim2.new(0, 10, 0.5, 0)
+				ic.Position = UDim2.new(0, 10, hasDesc and 0 or 0.5, hasDesc and 17 or 0)
 				ic.Parent = btnEl
+				startX = 32
+			end
+
+			if hasDesc then
+				create("TextLabel", {
+					BackgroundTransparency = 1, Text = cfg.Name or "Button",
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					Position = UDim2.new(0, startX, 0, 7), Size = UDim2.new(1, -(startX + 10), 0, 18), Parent = btnEl,
+				})
+				create("TextLabel", {
+					BackgroundTransparency = 1, Text = cfg.Desc,
+					Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
+					TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
+					Position = UDim2.new(0, startX, 0, 26), Size = UDim2.new(1, -(startX + 10), 0, 18), Parent = btnEl,
+				})
+			elseif cfg.Icon then
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Button",
 					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.new(0, 36, 0.5, 0), Size = UDim2.new(1, -44, 1, 0), Parent = btnEl,
+					Position = UDim2.new(0, startX + 4, 0.5, 0), Size = UDim2.new(1, -(startX + 12), 1, 0), Parent = btnEl,
 				})
 			else
 				create("TextLabel", {
@@ -670,12 +735,12 @@ function NoirUI:CreateWindow(cfg)
 			corner(knob, 8)
 
 			local api = {}
-			function api:Set(v)
+			function api:Set(v, silent)
 				state = v and true or false
 				tween(track, TI, { BackgroundColor3 = state and Theme.Accent or Theme.Off })
 				tween(knob, TI, { Position = state and UDim2.new(1, -18, 0.5, 0) or UDim2.new(0, 2, 0.5, 0) })
 				if cfg.Flag then NoirUI.Flags[cfg.Flag] = state end
-				if cfg.Callback then task.spawn(cfg.Callback, state) end
+				if not silent and cfg.Callback then task.spawn(cfg.Callback, state) end
 			end
 			function api:Get() return state end
 			function api:Toggle() api:Set(not state) end
@@ -1418,6 +1483,7 @@ function NoirUI:CreateWindow(cfg)
 
 		local function attach(obj, host)
 			obj.CreateLabel = function(_, text) return addLabel(host, text) end
+			obj.CreateParagraph = function(_, cfg) return addParagraph(host, cfg or {}) end
 			obj.CreateWarning = function(_, text) return addWarning(host, text) end
 			obj.CreateDivider = function() return addDivider(host) end
 			obj.CreateButton = function(_, cfg) return addButton(host, cfg or {}) end
