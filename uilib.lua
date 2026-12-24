@@ -1,4 +1,4 @@
-local VERSION = "1.5.0"
+local VERSION = "1.5.1"
 
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -17,8 +17,8 @@ local Theme = {
 }
 
 local BUILDER_ICONS = "rbxasset://LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json"
-local FONT_TITLE = Font.new("rbxasset://fonts/families/Jura.json", Enum.FontWeight.Bold)
-local FONT_MAIN  = Font.new("rbxasset://fonts/families/Jura.json", Enum.FontWeight.Medium)
+local FONT_TITLE = Enum.Font.GothamBold
+local FONT_MAIN  = Enum.Font.GothamMedium
 
 local TI    = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local TI_S  = TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
@@ -205,7 +205,7 @@ function NoirUI:Notify(cfg)
 
 	local titleLbl = create("TextLabel", {
 		BackgroundTransparency = 1, Text = cfg.Title or "Notification", TextTransparency = 1,
-		FontFace = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 14,
+		Font = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 14,
 		TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
 		LayoutOrder = 1, Parent = content,
@@ -214,7 +214,7 @@ function NoirUI:Notify(cfg)
 	if cfg.Content then
 		bodyLbl = create("TextLabel", {
 			BackgroundTransparency = 1, Text = cfg.Content, TextTransparency = 1,
-			FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
+			Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
 			TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 			Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
 			LayoutOrder = 2, Parent = content,
@@ -291,7 +291,7 @@ function NoirUI:CreateWindow(cfg)
 
 	local titleLbl = create("TextLabel", {
 		Name = "Title", Text = cfg.Title or "NoirUI",
-		FontFace = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 16,
+		Font = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 16,
 		TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 		BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, startX, 0.5, 0), Size = UDim2.new(0, 300, 0, 22),
@@ -338,12 +338,12 @@ function NoirUI:CreateWindow(cfg)
 		Parent = Body,
 	}, {
 		create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
-		create("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
+		create("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 24), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
 	})
 
 	create("TextLabel", {
 		Name = "Version", Text = cfg.Subtitle or ("v" .. VERSION),
-		BackgroundTransparency = 1, FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
+		BackgroundTransparency = 1, Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 1, -8),
 		Size = UDim2.new(0, 120, 0, 16), ZIndex = 2, Parent = Body,
@@ -438,7 +438,7 @@ function NoirUI:CreateWindow(cfg)
 
 		local nameLbl = create("TextLabel", {
 			BackgroundTransparency = 1, Text = tcfg.Name or "Tab",
-			FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 14,
+			Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 14,
 			TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
 			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 34, 0.5, 0),
 			Size = UDim2.new(1, -40, 1, 0), Parent = btn,
@@ -518,7 +518,7 @@ function NoirUI:CreateWindow(cfg)
 			})
 			local lbl = create("TextLabel", {
 				BackgroundTransparency = 1, Text = text or "Label",
-				FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 13,
+				Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 13,
 				TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 				AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, -8, 0, 0),
 				Position = UDim2.new(0, 4, 0, 0), Parent = row,
@@ -547,7 +547,7 @@ function NoirUI:CreateWindow(cfg)
 			ico.Parent = row
 			local lbl = create("TextLabel", {
 				BackgroundTransparency = 1, Text = text or "Warning",
-				FontFace = FONT_MAIN, TextColor3 = Theme.Warning, TextSize = 14,
+				Font = FONT_MAIN, TextColor3 = Theme.Warning, TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center,
 				TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y,
 				Size = UDim2.new(1, -28, 0, 0), Position = UDim2.new(0, 28, 0, 0), Parent = row,
@@ -585,14 +585,14 @@ function NoirUI:CreateWindow(cfg)
 				ic.Parent = btnEl
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Button",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.new(0, 36, 0.5, 0), Size = UDim2.new(1, -44, 1, 0), Parent = btnEl,
 				})
 			else
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Button",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					Size = UDim2.new(1, 0, 1, 0), Parent = btnEl,
 				})
 			end
@@ -625,20 +625,20 @@ function NoirUI:CreateWindow(cfg)
 			if hasDesc then
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Toggle",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					Position = UDim2.new(0, startX, 0, 7), Size = UDim2.new(1, -(startX + 60), 0, 18), Parent = btnEl,
 				})
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Desc,
-					FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
+					Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
 					TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 					Position = UDim2.new(0, startX, 0, 26), Size = UDim2.new(1, -(startX + 60), 0, 18), Parent = btnEl,
 				})
 			else
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Toggle",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.new(0, startX, 0.5, 0), Size = UDim2.new(1, -(startX + 60), 1, 0), Parent = btnEl,
 				})
@@ -687,13 +687,13 @@ function NoirUI:CreateWindow(cfg)
 			end
 			create("TextLabel", {
 				BackgroundTransparency = 1, Text = cfg.Name or "Stat",
-				FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 14,
+				Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
 				Position = UDim2.new(0, startX, 0.5, 0), Size = UDim2.new(0.5, -startX, 1, 0), Parent = row,
 			})
 			local valLbl = create("TextLabel", {
 				BackgroundTransparency = 1, Text = tostring(cfg.Value or "-"),
-				FontFace = FONT_TITLE, TextColor3 = Theme.Accent, TextSize = 14,
+				Font = FONT_TITLE, TextColor3 = Theme.Accent, TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd,
 				AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0),
 				Size = UDim2.new(0.5, -10, 1, 0), Parent = row,
@@ -743,21 +743,21 @@ function NoirUI:CreateWindow(cfg)
 
 			create("TextLabel", {
 				BackgroundTransparency = 1, Text = cfg.Name or "Slider",
-				FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+				Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, startX, 0, 6),
 				Size = UDim2.new(1, -(startX + 60), 0, 16), Parent = row,
 			})
 			if hasDesc then
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Desc,
-					FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
+					Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
 					TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 					Position = UDim2.new(0, startX, 0, 24), Size = UDim2.new(1, -(startX + 10), 0, 16), Parent = row,
 				})
 			end
 			local valLbl = create("TextLabel", {
 				BackgroundTransparency = 1, Text = fmt(value) .. suffix,
-				FontFace = FONT_TITLE, TextColor3 = Theme.Accent, TextSize = 14,
+				Font = FONT_TITLE, TextColor3 = Theme.Accent, TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.new(1, -10, 0, 6), Size = UDim2.new(0, 60, 0, 16), Parent = row,
 			})
@@ -814,20 +814,20 @@ function NoirUI:CreateWindow(cfg)
 			if hasDesc then
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Textbox",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					Position = UDim2.new(0, startX, 0, 7), Size = UDim2.new(0.4, -startX, 0, 18), Parent = row,
 				})
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Desc,
-					FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
+					Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
 					TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 					Position = UDim2.new(0, startX, 0, 26), Size = UDim2.new(1, -(startX + 10), 0, 18), Parent = row,
 				})
 			else
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Textbox",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.new(0, startX, 0.5, 0), Size = UDim2.new(0.4, -startX, 1, 0), Parent = row,
 				})
@@ -846,7 +846,7 @@ function NoirUI:CreateWindow(cfg)
 			local tb = create("TextBox", {
 				BackgroundTransparency = 1, Text = cfg.Default or "",
 				PlaceholderText = cfg.Placeholder or "...", PlaceholderColor3 = Theme.SubText,
-				FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 13,
+				Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 13,
 				ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
 				AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), Parent = boxWrap,
 			}, {
@@ -917,20 +917,20 @@ function NoirUI:CreateWindow(cfg)
 			if hasDesc then
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Dropdown",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					Position = UDim2.new(0, startX, 0, 7), Size = UDim2.new(1, -(startX + 20), 0, 18), Parent = header,
 				})
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Desc,
-					FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
+					Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
 					TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 					Position = UDim2.new(0, startX, 0, 26), Size = UDim2.new(1, -(startX + 20), 0, 18), Parent = header,
 				})
 			else
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Dropdown",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.new(0, startX, 0.5, 0), Size = UDim2.new(0.5, -startX, 1, 0), Parent = header,
 				})
@@ -938,14 +938,14 @@ function NoirUI:CreateWindow(cfg)
 
 			local valLbl = create("TextLabel", {
 				BackgroundTransparency = 1, Text = "",
-				FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 13,
+				Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 13,
 				TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd,
 				AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -32, 0.5, 0),
 				Size = UDim2.new(0.5, -8, 1, 0), Parent = header,
 			})
 			local chev = icon("chevron-small-down", 16, false, Theme.SubText)
-			chev.AnchorPoint = Vector2.new(1, 0.5)
-			chev.Position = UDim2.new(1, -10, 0.5, 0)
+			chev.AnchorPoint = Vector2.new(0.5, 0.5)
+			chev.Position = UDim2.new(1, -18, 0.5, 0)
 			chev.Parent = header
 
 			local list = create("Frame", {
@@ -978,7 +978,7 @@ function NoirUI:CreateWindow(cfg)
 					})
 					corner(ob, 5)
 					local txt = create("TextLabel", {
-						BackgroundTransparency = 1, Text = opt, FontFace = FONT_MAIN,
+						BackgroundTransparency = 1, Text = opt, Font = FONT_MAIN,
 						TextColor3 = selected[opt] and Theme.Accent or Theme.SubText, TextSize = 13,
 						TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.new(0, 8, 0, 0),
 						Size = UDim2.new(1, -30, 1, 0), Parent = ob,
@@ -1093,20 +1093,20 @@ function NoirUI:CreateWindow(cfg)
 			if hasDesc then
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Color",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					Position = UDim2.new(0, startX, 0, 7), Size = UDim2.new(1, -(startX + 60), 0, 18), Parent = header,
 				})
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Desc,
-					FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
+					Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
 					TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 					Position = UDim2.new(0, startX, 0, 26), Size = UDim2.new(1, -(startX + 60), 0, 18), Parent = header,
 				})
 			else
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Color",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.new(0, startX, 0.5, 0), Size = UDim2.new(1, -(startX + 60), 1, 0), Parent = header,
 				})
@@ -1230,20 +1230,20 @@ function NoirUI:CreateWindow(cfg)
 			if hasDesc then
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Keybind",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					Position = UDim2.new(0, startX, 0, 7), Size = UDim2.new(1, -(startX + 110), 0, 18), Parent = btnEl,
 				})
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Desc,
-					FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
+					Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 12,
 					TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 					Position = UDim2.new(0, startX, 0, 26), Size = UDim2.new(1, -(startX + 110), 0, 18), Parent = btnEl,
 				})
 			else
 				create("TextLabel", {
 					BackgroundTransparency = 1, Text = cfg.Name or "Keybind",
-					FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+					Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.new(0, startX, 0.5, 0), Size = UDim2.new(1, -(startX + 110), 1, 0), Parent = btnEl,
 				})
@@ -1257,7 +1257,7 @@ function NoirUI:CreateWindow(cfg)
 
 			local bindBtn = create("TextButton", {
 				Text = keyName(bind), AutoButtonColor = false,
-				BackgroundColor3 = Theme.Secondary, FontFace = FONT_MAIN,
+				BackgroundColor3 = Theme.Secondary, Font = FONT_MAIN,
 				TextColor3 = Theme.Text, TextSize = 12,
 				AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0),
 				Size = UDim2.fromOffset(92, 24), Parent = btnEl,
@@ -1351,13 +1351,13 @@ function NoirUI:CreateWindow(cfg)
 
 			create("TextLabel", {
 				BackgroundTransparency = 1, Text = cfg.Name or "Progress",
-				FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
+				Font = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				Position = UDim2.new(0, startX, 0, 6), Size = UDim2.new(1, -(startX + 70), 0, 18), Parent = row,
 			})
 			local pctLbl = create("TextLabel", {
 				BackgroundTransparency = 1, Text = math.floor(progress * 100) .. "%",
-				FontFace = FONT_TITLE, TextColor3 = Theme.Accent, TextSize = 14,
+				Font = FONT_TITLE, TextColor3 = Theme.Accent, TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Right,
 				AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 6),
 				Size = UDim2.fromOffset(60, 18), Parent = row,
@@ -1428,7 +1428,7 @@ function NoirUI:CreateWindow(cfg)
 
 			local titleLbl = create("TextLabel", {
 				BackgroundTransparency = 1, Text = cfg.Name or "Section",
-				FontFace = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 14,
+				Font = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
 				Position = UDim2.new(0, startX, 0, 8), Size = UDim2.new(1, -(startX + 10), 0, 18), Parent = box,
 			})
