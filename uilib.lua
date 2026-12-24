@@ -1,4 +1,4 @@
-local VERSION = "1.5.1"
+local VERSION = "1.5.2"
 
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -228,7 +228,10 @@ function NoirUI:Notify(cfg)
 	tween(titleLbl, TI_S, { TextTransparency = 0 })
 	if bodyLbl then tween(bodyLbl, TI_S, { TextTransparency = 0 }) end
 
-	task.delay(dur, function()
+	local dismissed = false
+	local function close()
+		if dismissed then return end
+		dismissed = true
 		tween(card, TI, { BackgroundTransparency = 1, Position = UDim2.new(0, 26, 0, 0) })
 		tween(st, TI, { Transparency = 1 })
 		tween(accent, TI, { BackgroundTransparency = 1 })
@@ -236,7 +239,14 @@ function NoirUI:Notify(cfg)
 		if bodyLbl then tween(bodyLbl, TI, { TextTransparency = 1 }) end
 		task.wait(0.2)
 		card:Destroy()
-	end)
+	end
+
+	create("TextButton", {
+		Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 1, 0), Parent = card,
+	}).Activated:Connect(close)
+
+	task.delay(dur, close)
 end
 
 NoirUI.Flags = {}
@@ -469,6 +479,7 @@ function NoirUI:CreateWindow(cfg)
 				if t ~= Tab then t._wrap.Visible = false end
 				tween(t._btn, TI, { BackgroundTransparency = 1 })
 				tween(t._icon, TI, { TextColor3 = Theme.SubText })
+				t._icon.FontFace = Font.new(BUILDER_ICONS, Enum.FontWeight.Regular)
 				tween(t._name, TI, { TextColor3 = Theme.SubText })
 			end
 			Window._current = Tab
@@ -478,6 +489,7 @@ function NoirUI:CreateWindow(cfg)
 			tween(pageWrap, TI_S, { GroupTransparency = 0, Position = UDim2.new(0, 0, 0, 0) })
 			tween(btn, TI, { BackgroundTransparency = 0 })
 			tween(ic, TI, { TextColor3 = Theme.Accent })
+			ic.FontFace = Font.new(BUILDER_ICONS, Enum.FontWeight.Bold)
 			tween(nameLbl, TI, { TextColor3 = Theme.Text })
 		end
 
@@ -668,6 +680,8 @@ function NoirUI:CreateWindow(cfg)
 			function api:Get() return state end
 			function api:Toggle() api:Set(not state) end
 			btnEl.Activated:Connect(function() api:Set(not state) end)
+			btnEl.MouseEnter:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.ElementHover }) end)
+			btnEl.MouseLeave:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.Element }) end)
 			if cfg.Flag then NoirUI.Flags[cfg.Flag] = state end
 			if state and cfg.Callback then task.spawn(cfg.Callback, true) end
 			api.Instance = row
@@ -699,6 +713,8 @@ function NoirUI:CreateWindow(cfg)
 				Size = UDim2.new(0.5, -10, 1, 0), Parent = row,
 			})
 			if cfg.Flag then NoirUI.Flags[cfg.Flag] = valLbl.Text end
+			row.MouseEnter:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.ElementHover }) end)
+			row.MouseLeave:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.Element }) end)
 			return {
 				Set = function(_, v)
 					valLbl.Text = tostring(v)
@@ -790,6 +806,8 @@ function NoirUI:CreateWindow(cfg)
 				if cfg.Flag then NoirUI.Flags[cfg.Flag] = value end
 				if fire and cfg.Callback then task.spawn(cfg.Callback, value) end
 			end
+			row.MouseEnter:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.ElementHover }) end)
+			row.MouseLeave:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.Element }) end)
 			bindDrag(track, function(ax) apply(ax, true) end)
 			function api:Set(v) apply(ratioOf(math.clamp(v, min, max)), true) end
 			function api:Get() return value end
@@ -855,6 +873,8 @@ function NoirUI:CreateWindow(cfg)
 					MaxSize = Vector2.new(cfg.MaxWidth or 180, math.huge),
 				}),
 			})
+			row.MouseEnter:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.ElementHover }) end)
+			row.MouseLeave:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.Element }) end)
 			tb.Focused:Connect(function() tween(tbStroke, TI, { Color = Theme.Accent, Transparency = 0.2 }) end)
 			tb.FocusLost:Connect(function()
 				tween(tbStroke, TI, { Color = Theme.Stroke, Transparency = STROKE_T })
@@ -1038,8 +1058,11 @@ function NoirUI:CreateWindow(cfg)
 				if open then list.Visible = true end
 				tween(row, TI_S, { Size = UDim2.new(1, 0, 0, open and openHeight() or headerH) })
 				tween(chev, TI, { Rotation = open and 180 or 0 })
+				tween(chev, TI, { TextColor3 = open and Theme.Accent or Theme.SubText })
 				if not open then task.delay(0.12, function() if not open then list.Visible = false end end) end
 			end
+			header.MouseEnter:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.ElementHover }) end)
+			header.MouseLeave:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.Element }) end)
 			header.Activated:Connect(function() api._toggle() end)
 
 			function api:Refresh(newOpts)
@@ -1194,6 +1217,8 @@ function NoirUI:CreateWindow(cfg)
 			bindDrag(hue, function(_, ay) h = ay; refresh(true) end)
 
 			local open = false
+			header.MouseEnter:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.ElementHover }) end)
+			header.MouseLeave:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.Element }) end)
 			header.Activated:Connect(function()
 				open = not open
 				if open then body.Visible = true end
@@ -1287,6 +1312,8 @@ function NoirUI:CreateWindow(cfg)
 				listening = true
 				bindBtn.Text = "..."
 			end)
+			btnEl.MouseEnter:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.ElementHover }) end)
+			btnEl.MouseLeave:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.Element }) end)
 			conns[#conns + 1] = btnEl.Activated:Connect(function()
 				if mode == "Toggle" then setState(not state) end
 			end)
@@ -1374,6 +1401,8 @@ function NoirUI:CreateWindow(cfg)
 			})
 			corner(fill, 4)
 
+			row.MouseEnter:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.ElementHover }) end)
+			row.MouseLeave:Connect(function() tween(row, TI, { BackgroundColor3 = Theme.Element }) end)
 			local api = {}
 			function api:Set(v)
 				progress = math.clamp(v, 0, 1)
