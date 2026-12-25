@@ -1,5 +1,5 @@
 -- didyoulikeit?
-local VERSION = "1.6.0"
+local VERSION = "1.6.2"
 
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -272,8 +272,8 @@ function NoirUI:CreateWindow(cfg)
 
 	local BG = create("CanvasGroup", {
 		Name = "Window",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0.5, -math.floor(H / 2)),
 		Size = UDim2.fromOffset(W, H),
 		BackgroundColor3 = Theme.Background,
 		BackgroundTransparency = 0.05,
@@ -398,8 +398,19 @@ function NoirUI:CreateWindow(cfg)
 		BG:Destroy()
 	end
 
+	local function keepOnScreen()
+		local vp = workspace.CurrentCamera.ViewportSize
+		local y = BG.AbsolutePosition.Y
+		local ny = math.clamp(y, 0, math.max(0, vp.Y - 50))
+		if ny ~= y then
+			BG.Position = BG.Position + UDim2.fromOffset(0, ny - y)
+		end
+	end
+
 	function Window:Show()
 		BG.Visible = true
+		BG.GroupTransparency = 1
+		tween(BG, TI_S, { GroupTransparency = 0 })
 	end
 
 	function Window:Hide()
@@ -407,7 +418,11 @@ function NoirUI:CreateWindow(cfg)
 	end
 
 	function Window:Toggle()
-		BG.Visible = not BG.Visible
+		if BG.Visible then
+			Window:Hide()
+		else
+			Window:Show()
+		end
 	end
 
 	function Window:SetTitle(text)
@@ -415,9 +430,7 @@ function NoirUI:CreateWindow(cfg)
 	end
 
 	CloseBtn.Activated:Connect(function()
-		tween(BG, TI, { GroupTransparency = 1, Size = UDim2.fromOffset(W, 0) })
-		task.wait(0.18)
-		Window:Destroy()
+		Window:Hide()
 	end)
 
 	local minimized = false
@@ -430,15 +443,14 @@ function NoirUI:CreateWindow(cfg)
 			tween(BG, TI_S, { Size = UDim2.fromOffset(W, H) })
 			task.wait(0.12)
 			Body.Visible = true
+			keepOnScreen()
 		end
 	end)
 
-	local hidden = false
 	Window._conns[#Window._conns + 1] = UserInputService.InputBegan:Connect(function(inp, gp)
 		if gp then return end
 		if inp.KeyCode == (cfg.ToggleKey or Enum.KeyCode.RightShift) then
-			hidden = not hidden
-			BG.Visible = not hidden
+			Window:Toggle()
 		end
 	end)
 
