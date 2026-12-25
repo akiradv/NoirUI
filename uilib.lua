@@ -1,5 +1,5 @@
 -- didyoulikeit?
-local VERSION = "1.5.3"
+local VERSION = "1.6.0"
 
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -15,6 +15,11 @@ local Theme = {
 	SubText    = Color3.fromRGB(175, 175, 175),
 	Warning    = Color3.fromRGB(255, 190, 70),
 	Accent     = Color3.fromRGB(100, 160, 255),
+	Edge       = Color3.fromRGB(35, 35, 35),
+	Divider    = Color3.fromRGB(30, 30, 30),
+	Tab        = Color3.fromRGB(8, 8, 8),
+	TabActive  = Color3.fromRGB(20, 20, 20),
+	Muted      = Color3.fromRGB(120, 120, 120),
 }
 
 local BUILDER_ICONS = "rbxasset://LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json"
@@ -275,29 +280,36 @@ function NoirUI:CreateWindow(cfg)
 		BorderSizePixel = 0,
 		Parent = ScreenGui,
 	})
-	corner(BG, 6)
-	stroke(BG, Theme.Stroke, 0.5)
+	corner(BG, 10)
+	stroke(BG, Theme.Edge, 0)
 	addShadow(BG, 20, 0.5)
 
 	local TopBar = create("Frame", {
 		Name = "TopBar",
-		BackgroundColor3 = Theme.Secondary,
-		BackgroundTransparency = 0.05,
-		Size = UDim2.new(1, 0, 0, 45),
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 50),
 		BorderSizePixel = 0,
 		ZIndex = 5,
 		Parent = BG,
 	})
-	stroke(TopBar, Theme.Stroke, STROKE_T)
-	addShadow(TopBar, 10, 0.86)
 
-	local startX = 16
+	create("Frame", {
+		Name = "Divider",
+		BackgroundColor3 = Theme.Divider,
+		BorderSizePixel = 0,
+		Position = UDim2.new(0, 0, 0, 50),
+		Size = UDim2.new(1, 0, 0, 1),
+		ZIndex = 5,
+		Parent = TopBar,
+	})
+
+	local startX = 20
 	if cfg.Icon then
 		local wIcon = icon(cfg.Icon, 20, false, Theme.Text)
 		wIcon.AnchorPoint = Vector2.new(0, 0.5)
-		wIcon.Position = UDim2.new(0, 12, 0.5, 0)
+		wIcon.Position = UDim2.new(0, 20, 0.5, 0)
 		wIcon.Parent = TopBar
-		startX = 38
+		startX = 42
 	end
 
 	local titleLbl = create("TextLabel", {
@@ -337,12 +349,12 @@ function NoirUI:CreateWindow(cfg)
 
 	local Body = create("Frame", {
 		Name = "Body", BackgroundTransparency = 1,
-		Position = UDim2.new(0, 0, 0, 45), Size = UDim2.new(1, 0, 1, -45),
+		Position = UDim2.new(0, 0, 0, 50), Size = UDim2.new(1, 0, 1, -50),
 		Parent = BG,
 	})
 
 	local TabList = create("ScrollingFrame", {
-		Name = "TabList", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.2,
+		Name = "TabList", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 1,
 		BorderSizePixel = 0, Size = UDim2.new(0, 140, 1, 0),
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke, ScrollBarImageTransparency = 0.5,
@@ -367,7 +379,7 @@ function NoirUI:CreateWindow(cfg)
 	})
 
 	create("Frame", {
-		Name = "SideDivider", BackgroundColor3 = Theme.Stroke, BackgroundTransparency = STROKE_T,
+		Name = "SideDivider", BackgroundColor3 = Theme.Divider,
 		BorderSizePixel = 0, Position = UDim2.new(0, 140, 0, 0), Size = UDim2.new(0, 1, 1, 0),
 		ZIndex = 2, Parent = Body,
 	})
@@ -413,7 +425,7 @@ function NoirUI:CreateWindow(cfg)
 		minimized = not minimized
 		if minimized then
 			Body.Visible = false
-			tween(BG, TI_S, { Size = UDim2.fromOffset(W, 45) })
+			tween(BG, TI_S, { Size = UDim2.fromOffset(W, 50) })
 		else
 			tween(BG, TI_S, { Size = UDim2.fromOffset(W, H) })
 			task.wait(0.12)
@@ -441,15 +453,16 @@ function NoirUI:CreateWindow(cfg)
 			Parent = TabList,
 		})
 		corner(btn, 6)
+		local btnStroke = stroke(btn, Theme.Edge, 1)
 
-		local ic = icon(tcfg.Icon or "circle", 18, false, Theme.SubText)
+		local ic = icon(tcfg.Icon or "circle", 18, false, Theme.Muted)
 		ic.AnchorPoint = Vector2.new(0, 0.5)
 		ic.Position = UDim2.new(0, 8, 0.5, 0)
 		ic.Parent = btn
 
 		local nameLbl = create("TextLabel", {
 			BackgroundTransparency = 1, Text = tcfg.Name or "Tab",
-			Font = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 14,
+			Font = FONT_MAIN, TextColor3 = Theme.Muted, TextSize = 14,
 			TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
 			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 34, 0.5, 0),
 			Size = UDim2.new(1, -40, 1, 0), Parent = btn,
@@ -479,17 +492,19 @@ function NoirUI:CreateWindow(cfg)
 			for _, t in Window.Tabs do
 				if t ~= Tab then t._wrap.Visible = false end
 				tween(t._btn, TI, { BackgroundTransparency = 1 })
-				tween(t._icon, TI, { TextColor3 = Theme.SubText })
+				tween(t._stroke, TI, { Transparency = 1 })
+				tween(t._icon, TI, { TextColor3 = Theme.Muted })
 				t._icon.FontFace = Font.new(BUILDER_ICONS, Enum.FontWeight.Regular)
-				tween(t._name, TI, { TextColor3 = Theme.SubText })
+				tween(t._name, TI, { TextColor3 = Theme.Muted })
 			end
 			Window._current = Tab
 			pageWrap.Visible = true
 			pageWrap.GroupTransparency = 1
 			pageWrap.Position = UDim2.new(0.04, 0, 0, 0)
 			tween(pageWrap, TI_S, { GroupTransparency = 0, Position = UDim2.new(0, 0, 0, 0) })
-			tween(btn, TI, { BackgroundTransparency = 0 })
-			tween(ic, TI, { TextColor3 = Theme.Accent })
+			tween(btn, TI, { BackgroundTransparency = 0, BackgroundColor3 = Theme.TabActive })
+			tween(btnStroke, TI, { Transparency = 0 })
+			tween(ic, TI, { TextColor3 = Theme.Text })
 			ic.FontFace = Font.new(BUILDER_ICONS, Enum.FontWeight.Bold)
 			tween(nameLbl, TI, { TextColor3 = Theme.Text })
 		end
@@ -502,7 +517,7 @@ function NoirUI:CreateWindow(cfg)
 		end)
 		btn.Activated:Connect(select)
 
-		Tab._btn, Tab._icon, Tab._name, Tab._page, Tab._wrap, Tab._select = btn, ic, nameLbl, page, pageWrap, select
+		Tab._btn, Tab._icon, Tab._name, Tab._page, Tab._wrap, Tab._select, Tab._stroke = btn, ic, nameLbl, page, pageWrap, select, btnStroke
 		table.insert(Window.Tabs, Tab)
 		if #Window.Tabs == 1 then select() end
 
